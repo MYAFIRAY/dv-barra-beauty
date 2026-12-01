@@ -31,9 +31,10 @@
     <!-- Font Modern & Elegan -->
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
     <style>
+        html { scroll-behavior: smooth; }
         body { 
             font-family: 'Outfit', sans-serif; 
-            background-color: #FAFAFA; /* Sedikit lebih bersih dari slate-50 */
+            background-color: #FAFAFA;
         }
         .font-serif {
             font-family: 'Playfair Display', serif;
@@ -41,7 +42,6 @@
         .hide-scrollbar::-webkit-scrollbar { display: none; }
         .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
         
-        /* Animasi Kustom */
         @keyframes float {
             0% { transform: translateY(0px); }
             50% { transform: translateY(-10px); }
@@ -72,7 +72,7 @@
                 </div>
             </a>
 
-            <!-- Search Bar (Lebih elegan) -->
+            <!-- Search Bar -->
             <form action="{{ route('katalog') }}" method="GET" class="hidden md:flex flex-1 max-w-2xl relative group">
                 <div class="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none">
                     <svg class="w-4 h-4 text-slate-400 group-focus-within:text-dv-main transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
@@ -84,7 +84,12 @@
             </form>
 
             <!-- Menu Kanan -->
-            <div class="flex items-center gap-5 flex-shrink-0">
+            <div class="flex items-center gap-4 md:gap-5 flex-shrink-0">
+                <a href="{{ route('lacak.pesanan') }}" class="inline-flex items-center gap-1.5 text-xs md:text-sm font-bold text-dv-main bg-dv-bg/60 hover:bg-dv-main hover:text-white px-3.5 md:px-4 py-2 rounded-full transition-all">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+                    <span>Lacak Pesanan</span>
+                </a>
+
                 @auth
                     <!-- Jika User Sudah Login -->
                     <div class="flex items-center gap-4 border-l border-slate-200 pl-5">
@@ -99,6 +104,7 @@
                             <!-- Dropdown Menu -->
                             <div class="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-xl border border-slate-100 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 transform translate-y-2 group-hover:translate-y-0">
                                 <div class="py-2">
+                                    <a href="{{ route('lacak.pesanan') }}" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 hover:text-dv-main font-medium">Lacak Pesanan</a>
                                     @if(Auth::user()->role === 'admin')
                                         <a href="{{ url('/pesanan') }}" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 hover:text-dv-main font-medium">Panel Admin</a>
                                     @endif
@@ -132,7 +138,7 @@
                     <div class="absolute inset-0 bg-gradient-to-r from-dv-dark/95 via-dv-main/80 to-transparent"></div>
                 </div>
 
-                <div class="relative z-10 flex flex-col md:flex-row items-center justify-between p-10 md:p-16 lg:p-20 min-h-[400px]">
+                <div class="relative z-10 flex flex-col md:flex-row items-center justify-between p-8 md:p-10 lg:p-12 min-h-[260px]">
                     <!-- Text Content -->
                     <div class="w-full md:w-1/2 text-white space-y-6">
                         <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20">
@@ -150,76 +156,74 @@
                         </p>
                         
                         <div class="pt-4">
-                            <button class="group relative px-8 py-4 bg-white text-dv-dark font-bold text-sm rounded-full overflow-hidden shadow-lg transition-transform hover:-translate-y-1">
+                            <a href="#koleksi" class="inline-block group relative px-8 py-4 bg-white text-dv-dark font-bold text-sm rounded-full overflow-hidden shadow-lg transition-transform hover:-translate-y-1">
                                 <div class="absolute inset-0 w-full h-full bg-dv-bg transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300"></div>
                                 <span class="relative flex items-center gap-2">
                                     Mulai Belanja 
                                     <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
                                 </span>
-                            </button>
+                            </a>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
+
         <!-- Keunggulan DV BARRA -->
-<div class="max-w-7xl mx-auto px-4 md:px-8 mt-10">
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="max-w-7xl mx-auto px-4 md:px-8 mt-10">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
 
-        <div class="bg-white rounded-2xl p-5 shadow-soft border border-slate-100 flex items-center gap-4">
-            <div class="w-12 h-12 rounded-full bg-dv-bg flex items-center justify-center text-2xl">
-                ✨
-            </div>
-            <div>
-                <h4 class="font-bold text-dv-dark text-sm">Produk Berkualitas</h4>
-                <p class="text-xs text-slate-500 mt-1">Pilihan skincare dan kosmetik untukmu.</p>
+                <div class="bg-white rounded-2xl p-5 shadow-soft border border-slate-100 flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-full bg-dv-bg flex items-center justify-center text-2xl">
+                        ✨
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-dv-dark text-sm">Produk Berkualitas</h4>
+                        <p class="text-xs text-slate-500 mt-1">Pilihan skincare dan kosmetik untukmu.</p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 shadow-soft border border-slate-100 flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-full bg-dv-bg flex items-center justify-center text-2xl">
+                        🛍️
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-dv-dark text-sm">Belanja Praktis</h4>
+                        <p class="text-xs text-slate-500 mt-1">Pilih produk favorit dengan mudah.</p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 shadow-soft border border-slate-100 flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-full bg-dv-bg flex items-center justify-center text-2xl">
+                        💙
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-dv-dark text-sm">Pelayanan Terbaik</h4>
+                        <p class="text-xs text-slate-500 mt-1">Kenyamanan belanja jadi prioritas kami.</p>
+                    </div>
+                </div>
+
             </div>
         </div>
 
-        <div class="bg-white rounded-2xl p-5 shadow-soft border border-slate-100 flex items-center gap-4">
-            <div class="w-12 h-12 rounded-full bg-dv-bg flex items-center justify-center text-2xl">
-                🛍️
-            </div>
-            <div>
-                <h4 class="font-bold text-dv-dark text-sm">Belanja Praktis</h4>
-                <p class="text-xs text-slate-500 mt-1">Pilih produk favorit dengan mudah.</p>
-            </div>
-        </div>
-
-        <div class="bg-white rounded-2xl p-5 shadow-soft border border-slate-100 flex items-center gap-4">
-            <div class="w-12 h-12 rounded-full bg-dv-bg flex items-center justify-center text-2xl">
-                💙
-            </div>
-            <div>
-                <h4 class="font-bold text-dv-dark text-sm">Pelayanan Terbaik</h4>
-                <p class="text-xs text-slate-500 mt-1">Kenyamanan belanja jadi prioritas kami.</p>
-            </div>
-        </div>
-
-    </div>
-</div>
         <!-- Filter Kategori Elegan -->
-        <div class="max-w-7xl mx-auto px-4 md:px-8 mt-16">
+        <div id="koleksi" class="max-w-7xl mx-auto px-4 md:px-8 mt-16 scroll-mt-24">
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
                 <div>
                     <h3 class="font-serif text-3xl font-bold text-dv-dark">Koleksi Kami</h3>
                     <p class="text-sm text-slate-500 mt-1">Pilih kategori produk yang sesuai dengan kebutuhan Anda</p>
                     <p class="text-xs text-dv-main mt-2 font-medium">
-    ✨ Rawat dirimu dengan produk pilihan, tampil percaya diri setiap hari.
-</p>
+                        ✨ Rawat dirimu dengan produk pilihan, tampil percaya diri setiap hari.
+                    </p>
                 </div>
                 
-               <!-- Area Tombol Kategori -->
+                <!-- Area Tombol Kategori -->
                 @php
-                    // Ambil parameter '?kategori=' dari URL, jika kosong berarti sedang di tab 'Semua'
                     $kategoriAktif = request('kategori', ''); 
-                    
-                    // Daftar kategori (Bisa ditambah sesuai kebutuhan)
                     $listKategori = ['Bundling', 'Skincare', 'Makeup', 'Wardah', 'Scarlett'];
                 @endphp
 
                 <div class="flex items-center gap-2 overflow-x-auto pb-2 hide-scrollbar">
-                    
                     <!-- Tombol 'Semua' -->
                     <a href="{{ url()->current() }}" 
                        class="px-6 py-2.5 rounded-full text-sm font-semibold whitespace-nowrap transition-all shadow-sm
@@ -235,7 +239,6 @@
                             {{ $kategori }}
                         </a>
                     @endforeach
-
                 </div>
             </div>
 
@@ -255,13 +258,13 @@
                         </div>
                     @endif
 
-                   <!-- Area Gambar -->
-<div class="w-full aspect-square bg-slate-50 rounded-[1.2rem] relative overflow-hidden flex items-center justify-center text-slate-300">
-    @if($item->gambar)
-        <img src="{{ asset(str_starts_with($item->gambar, 'images/') ? $item->gambar : 'images/produk/' . $item->gambar) }}" alt="{{ $item->nama_produk }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-in-out">
-    @else
-        <svg class="w-12 h-12 text-slate-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-    @endif
+                    <!-- Area Gambar -->
+                    <div class="w-full aspect-square bg-slate-50 rounded-[1.2rem] relative overflow-hidden flex items-center justify-center text-slate-300">
+                        @if($item->gambar)
+                            <img src="{{ asset(str_starts_with($item->gambar, 'images/') ? $item->gambar : 'images/produk/' . $item->gambar) }}" alt="{{ $item->nama_produk }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-in-out">
+                        @else
+                            <svg class="w-12 h-12 text-slate-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                        @endif
 
                         <!-- Hover Overlay Add to Cart (Desktop) -->
                         <div class="absolute inset-0 bg-dv-dark/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 hidden md:flex items-center justify-center backdrop-blur-[2px]">
@@ -324,64 +327,66 @@
 
             </div>
         </div>
+
         <!-- Promo Penutup Katalog -->
-<div class="max-w-7xl mx-auto px-4 md:px-8 mt-16">
-    <div class="bg-gradient-to-r from-dv-dark to-dv-main rounded-3xl p-8 md:p-12 text-center text-white shadow-xl">
+        <div class="max-w-7xl mx-auto px-4 md:px-8 mt-16">
+            <div class="bg-gradient-to-r from-dv-dark to-dv-main rounded-3xl p-8 md:p-12 text-center text-white shadow-xl">
 
-        <h3 class="font-serif text-2xl md:text-3xl font-bold mb-3">
-            Saatnya Memanjakan Dirimu!
-        </h3>
+                <h3 class="font-serif text-2xl md:text-3xl font-bold mb-3">
+                    Saatnya Memanjakan Dirimu!
+                </h3>
 
-        <p class="text-sm md:text-base text-blue-100 max-w-xl mx-auto leading-relaxed">
-            Temukan produk kecantikan favoritmu dan jadikan setiap hari
-            sebagai kesempatan untuk tampil lebih percaya diri.
-        </p>
+                <p class="text-sm md:text-base text-blue-100 max-w-xl mx-auto leading-relaxed">
+                    Temukan produk kecantikan favoritmu dan jadikan setiap hari
+                    sebagai kesempatan untuk tampil lebih percaya diri.
+                </p>
 
-        <p class="mt-5 text-xs font-semibold tracking-widest uppercase text-blue-200">
-            DV BARRA Beauty Choices
-        </p>
+                <p class="mt-5 text-xs font-semibold tracking-widest uppercase text-blue-200">
+                    DV BARRA Beauty Choices
+                </p>
 
-    </div>
-</div>
-<!-- Mengapa Memilih DV BARRA -->
-<div class="max-w-7xl mx-auto px-4 md:px-8 mt-16 mb-16">
-
-    <div class="text-center mb-8">
-        <h3 class="font-serif text-2xl md:text-3xl font-bold text-dv-dark">
-            Mengapa Memilih DV BARRA?
-        </h3>
-
-        <p class="text-sm text-slate-500 mt-2">
-            Lebih dari sekadar belanja, temukan pengalaman merawat diri.
-        </p>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-
-        <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-soft">
-            <div class="text-3xl mb-3">💗</div>
-            <h4 class="font-bold text-dv-dark mb-2">
-                Pilihan untuk Kecantikanmu
-            </h4>
-            <p class="text-sm text-slate-500 leading-relaxed">
-                Temukan berbagai pilihan skincare dan kosmetik
-                untuk melengkapi kebutuhan kecantikanmu.
-            </p>
+            </div>
         </div>
 
-        <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-soft">
-            <div class="text-3xl mb-3">🌸</div>
-            <h4 class="font-bold text-dv-dark mb-2">
-                Belanja dengan Nyaman
-            </h4>
-            <p class="text-sm text-slate-500 leading-relaxed">
-                Nikmati pengalaman berbelanja yang praktis,
-                mudah, dan menyenangkan bersama DV BARRA.
-            </p>
-        </div>
+        <!-- Mengapa Memilih DV BARRA -->
+        <div class="max-w-7xl mx-auto px-4 md:px-8 mt-16 mb-16">
 
-    </div>
-</div>
+            <div class="text-center mb-8">
+                <h3 class="font-serif text-2xl md:text-3xl font-bold text-dv-dark">
+                    Mengapa Memilih DV BARRA?
+                </h3>
+
+                <p class="text-sm text-slate-500 mt-2">
+                    Lebih dari sekadar belanja, temukan pengalaman merawat diri.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+                <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-soft">
+                    <div class="text-3xl mb-3">💗</div>
+                    <h4 class="font-bold text-dv-dark mb-2">
+                        Pilihan untuk Kecantikanmu
+                    </h4>
+                    <p class="text-sm text-slate-500 leading-relaxed">
+                        Temukan berbagai pilihan skincare dan kosmetik
+                        untuk melengkapi kebutuhan kecantikanmu.
+                    </p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-soft">
+                    <div class="text-3xl mb-3">🌸</div>
+                    <h4 class="font-bold text-dv-dark mb-2">
+                        Belanja dengan Nyaman
+                    </h4>
+                    <p class="text-sm text-slate-500 leading-relaxed">
+                        Nikmati pengalaman berbelanja yang praktis,
+                        mudah, dan menyenangkan bersama DV BARRA.
+                    </p>
+                </div>
+
+            </div>
+        </div>
     </main>
 
     <!-- Footer Premium -->
