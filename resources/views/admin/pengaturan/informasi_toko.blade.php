@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends(auth()->user()->role === 'owner' ? 'layouts.owner' : 'layouts.app')
 
 @section('content')
 <div class="max-w-4xl mx-auto space-y-6">
@@ -7,14 +7,14 @@
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
             <div class="flex items-center gap-2 text-sm text-slate-500 font-medium mb-1">
-                <a href="/pengaturan" class="hover:text-blue-600 transition-colors">Pengaturan</a>
+                <a href="{{ auth()->check() && auth()->user()->role === 'owner' ? route('owner.pengaturan.index') : route('admin.pengaturan.index') }}" class="hover:text-blue-600 transition-colors">Pengaturan</a>
                 <span>/</span>
                 <span class="text-blue-600 font-bold">Informasi Toko</span>
             </div>
             <h1 class="text-3xl font-extrabold text-slate-800 tracking-tight">Informasi Toko</h1>
         </div>
         
-        <a href="/pengaturan" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-white border border-slate-200 text-slate-700 font-bold rounded-xl shadow-sm hover:bg-slate-50 transition-colors">
+        <a href="{{ auth()->check() && auth()->user()->role === 'owner' ? route('owner.pengaturan.index') : route('admin.pengaturan.index') }}" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-white border border-slate-200 text-slate-700 font-bold rounded-xl shadow-sm hover:bg-slate-50 transition-colors">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
             Kembali
         </a>
@@ -34,25 +34,26 @@
             <p class="text-sm font-bold text-slate-500 mt-3">Ubah Logo Toko</p>
         </div>
 
-        <form action="#" class="space-y-5">
+        <form action="{{ route('pengaturan.informasi.update') }}" method="POST" enctype="multipart/form-data" class="space-y-5">
+            @csrf
             <div>
                 <label class="block text-sm font-bold text-slate-700 mb-2">Nama Toko</label>
-                <input type="text" value="DV BARRA BEAUTY CHOICES" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-slate-800 font-bold">
+                <input type="text" name="nama_toko" value="DV BARRA BEAUTY CHOICES" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-slate-800 font-bold">
             </div>
             
             <div>
                 <label class="block text-sm font-bold text-slate-700 mb-2">Alamat Lengkap</label>
-                <input type="text" value="Jl. Raya Padang No. 123, Padang" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-slate-800 font-bold">
+                <input type="text" name="alamat_toko" value="Jl. Raya Padang No. 123, Padang" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-slate-800 font-bold">
             </div>
 
             <div>
                 <label class="block text-sm font-bold text-slate-700 mb-2">Email Toko</label>
-                <input type="email" value="Admin@gmail.com" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-slate-800 font-bold">
+                <input type="email" name="email_toko" value="Admin@gmail.com" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-slate-800 font-bold">
             </div>
 
             <div>
                 <label class="block text-sm font-bold text-slate-700 mb-2">Nomor Telepon</label>
-                <input type="text" value="086582862992" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-slate-800 font-bold">
+                <input type="text" name="telepon_toko" value="086582862992" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-slate-800 font-bold">
             </div>
 
             <div class="pt-4 flex justify-end">

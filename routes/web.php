@@ -117,7 +117,6 @@ Route::middleware(['auth'])->group(function () {
     // PANEL ADMIN KASIR
     // ==========================================
 
-    // Dashboard Admin
     Route::get('/dashboard', [DashboardController::class, 'index'])
         ->name('admin.dashboard');
 
@@ -140,10 +139,6 @@ Route::middleware(['auth'])->group(function () {
     // PRODUK
     // ==========================================
 
-   // ==========================================
-    // PRODUK
-    // ==========================================
-
     Route::get('/produk', [AdminProdukController::class, 'index'])
         ->name('admin.produk.index');
 
@@ -160,41 +155,29 @@ Route::middleware(['auth'])->group(function () {
         ->name('admin.produk.update');
 
     Route::delete('/produk/{id}', [AdminProdukController::class, 'destroy'])
-        ->name('admin.produk.destroy'); Route::get('/produk', [AdminProdukController::class, 'index'])
-        ->name('admin.produk.index');
-
-    Route::get('/produk/create', [AdminProdukController::class, 'create'])
-        ->name('admin.produk.create');
-
-    Route::post('/produk/store', [AdminProdukController::class, 'store'])
-        ->name('admin.produk.store');
+        ->name('admin.produk.destroy');
 
 
     // ==========================================
-    // PAKET BUNDLING - FITUR BARU
+    // PAKET BUNDLING
     // ==========================================
 
     Route::prefix('admin/paket-bundling')
         ->name('admin.paket-bundling.')
         ->group(function () {
 
-            // Daftar Paket Bundling
             Route::get('/', [AdminPaketBundlingController::class, 'index'])
                 ->name('index');
 
-            // Form Tambah Paket Bundling
             Route::get('/create', [AdminPaketBundlingController::class, 'create'])
                 ->name('create');
 
-            // Simpan Paket Bundling
             Route::post('/', [AdminPaketBundlingController::class, 'store'])
                 ->name('store');
 
-            // Detail Paket Bundling
             Route::get('/{paketBundling}', [AdminPaketBundlingController::class, 'show'])
                 ->name('show');
 
-            // Hapus Paket Bundling
             Route::delete('/{paketBundling}', [AdminPaketBundlingController::class, 'destroy'])
                 ->name('destroy');
         });
@@ -217,37 +200,39 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('/pengaturan', [PengaturanController::class, 'adminIndex'])
         ->name('admin.pengaturan.index');
-        // ==========================================
-    // PENGATURAN UTAMA ADMIN
-    // ==========================================
-
-    Route::get('/pengaturan', [PengaturanController::class, 'adminIndex'])
-        ->name('admin.pengaturan.index');
 
     Route::post('/pengaturan', [PengaturanController::class, 'adminUpdate'])
         ->name('admin.pengaturan.update');
 
 
     // ==========================================
-    // SUB-MENU PENGATURAN
+    // SUB-MENU PENGATURAN (Bisa diakses Owner & Admin)
     // ==========================================
 
-    Route::get('/pengaturan/informasi-toko', [PengaturanController::class, 'informasiToko'])
-        ->name('admin.pengaturan.informasi');
+    Route::prefix('pengaturan')->name('pengaturan.')->group(function () {
+        // 1. Informasi Toko
+        Route::get('/informasi-toko', [PengaturanController::class, 'informasiToko'])->name('informasi');
+        Route::post('/informasi-toko', [PengaturanController::class, 'updateInformasiToko'])->name('informasi.update');
 
-    Route::get('/pengaturan/metode-pembayaran', [PengaturanController::class, 'metodePembayaran'])
-        ->name('admin.pengaturan.pembayaran');
+        // 2. Metode Pembayaran
+        Route::get('/metode-pembayaran', [PengaturanController::class, 'metodePembayaran'])->name('pembayaran');
+        Route::post('/metode-pembayaran', [PengaturanController::class, 'updateMetodePembayaran'])->name('pembayaran.update');
 
-    Route::get('/pengaturan/pengiriman', [PengaturanController::class, 'pengaturanPengiriman'])
-        ->name('admin.pengaturan.pengiriman');
+        // 3. Pengiriman
+        Route::get('/pengiriman', [PengaturanController::class, 'pengaturanPengiriman'])->name('pengiriman');
+        Route::post('/pengiriman', [PengaturanController::class, 'updatePengaturanPengiriman'])->name('pengiriman.update');
 
-    Route::get('/pengaturan/notifikasi', [PengaturanController::class, 'notifikasi'])
-        ->name('admin.pengaturan.notifikasi');
+        // 4. Notifikasi
+        Route::get('/notifikasi', [PengaturanController::class, 'notifikasi'])->name('notifikasi');
+        Route::post('/notifikasi', [PengaturanController::class, 'updateNotifikasi'])->name('notifikasi.update');
 
-    Route::get('/pengaturan/keamanan', [PengaturanController::class, 'keamanan'])
-        ->name('admin.pengaturan.keamanan');
+        // 5. Keamanan
+        Route::get('/keamanan', [PengaturanController::class, 'keamanan'])->name('keamanan');
+        Route::post('/keamanan', [PengaturanController::class, 'updateKeamanan'])->name('keamanan.update');
 
-    Route::get('/pengaturan/backup', [PengaturanController::class, 'backup'])
-        ->name('admin.pengaturan.backup');
+        // 6. Backup Data
+        Route::get('/backup', [PengaturanController::class, 'backup'])->name('backup');
+        Route::post('/backup/generate', [PengaturanController::class, 'generateBackup'])->name('backup.generate');
+    });
 
 });
