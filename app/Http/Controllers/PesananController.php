@@ -76,6 +76,7 @@ class PesananController extends Controller
     {
         $pesanan = Pesanan::findOrFail($id);
 
+<<<<<<< HEAD
         $serverKey = config('services.midtrans.server_key');
         $snapToken = null;
 
@@ -96,6 +97,26 @@ class PesananController extends Controller
                 ],
             ];
 
+=======
+        Config::$serverKey    = config('services.midtrans.server_key');
+        Config::$isProduction = config('services.midtrans.is_production');
+        Config::$isSanitized  = config('services.midtrans.is_sanitized');
+        Config::$is3ds        = config('services.midtrans.is_3ds');
+
+        $params = [
+            'transaction_details' => [
+                'order_id'     => $pesanan->no_pesanan,
+                'gross_amount' => (int) $pesanan->total_tagihan,
+            ],
+            'customer_details' => [
+                'first_name' => $pesanan->nama_pelanggan,
+                'phone'      => $pesanan->no_wa,
+            ],
+        ];
+
+        $snapToken = null;
+        if ($pesanan->status_pembayaran == 'Belum Dibayar') {
+>>>>>>> 8cd93427a668ba8bacc5ae448910737a6754a4fd
             $snapToken = Snap::getSnapToken($params);
         }
 
@@ -114,6 +135,7 @@ class PesananController extends Controller
     public function lacak(Request $request)
     {
         $pesanan = null;
+<<<<<<< HEAD
 
         if ($request->filled('no_pesanan')) {
             $keyword = trim($request->no_pesanan);
@@ -123,6 +145,12 @@ class PesananController extends Controller
                     $query->where('no_pesanan', $keyword)
                         ->orWhere('no_resi', $keyword);
                 })
+=======
+        
+        if ($request->has('no_pesanan')) {
+            $pesanan = Pesanan::with('rincian.produk')
+                ->where('no_pesanan', $request->no_pesanan)
+>>>>>>> 8cd93427a668ba8bacc5ae448910737a6754a4fd
                 ->first();
         }
 

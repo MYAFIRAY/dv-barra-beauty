@@ -16,8 +16,11 @@ class Pesanan extends Model
     {
         return $this->hasMany(PesananDetail::class);
     }
+<<<<<<< HEAD
     public function riwayatPengiriman()
     {
         return $this->hasMany(RiwayatPengiriman::class, 'pesanan_id')->latest();
     }
+=======
+>>>>>>> 8cd93427a668ba8bacc5ae448910737a6754a4fd
 }

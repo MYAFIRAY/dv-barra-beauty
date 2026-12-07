@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Pesanan;
+<<<<<<< HEAD
 use App\Models\RiwayatPengiriman;
 
 class AdminPengirimanController extends Controller
@@ -21,6 +22,23 @@ class AdminPengirimanController extends Controller
                 $q->where('no_pesanan', 'like', "%{$search}%")
                     ->orWhere('nama_pelanggan', 'like', "%{$search}%")
                     ->orWhere('no_resi', 'like', "%{$search}%");
+=======
+
+class AdminPengirimanController extends Controller
+{
+   public function index(Request $request)
+    {
+        $search = $request->input('search');
+        
+        // Ambil pesanan yang sedang diproses atau dikirim
+        $query = Pesanan::whereIn('status_pesanan', ['Diproses', 'Dikirim']);
+
+        if ($search) {
+            $query->where(function($q) use ($search) {
+                $q->where('no_pesanan', 'like', "%{$search}%")
+                  ->orWhere('nama_pelanggan', 'like', "%{$search}%")
+                  ->orWhere('no_resi', 'like', "%{$search}%");
+>>>>>>> 8cd93427a668ba8bacc5ae448910737a6754a4fd
             });
         }
 
@@ -38,14 +56,20 @@ class AdminPengirimanController extends Controller
         ]);
 
         $pesanan = Pesanan::findOrFail($id);
+<<<<<<< HEAD
         $resiBaruDiinput = empty($pesanan->no_resi);
 
         $pesanan->no_resi = $request->no_resi;
 
+=======
+        $pesanan->no_resi = $request->no_resi;
+        
+>>>>>>> 8cd93427a668ba8bacc5ae448910737a6754a4fd
         // Otomatis ubah status menjadi "Dikirim" jika resi diinput
         if ($pesanan->status_pesanan == 'Diproses') {
             $pesanan->status_pesanan = 'Dikirim';
         }
+<<<<<<< HEAD
 
         $pesanan->save();
 
@@ -91,4 +115,11 @@ class AdminPengirimanController extends Controller
 
         return redirect()->back()->with('success', 'Riwayat posisi paket berhasil ditambahkan!');
     }
+=======
+        
+        $pesanan->save();
+
+        return redirect()->back()->with('success', 'Nomor resi pengiriman berhasil disimpan dan status diperbarui!');
+    }
+>>>>>>> 8cd93427a668ba8bacc5ae448910737a6754a4fd
 }
