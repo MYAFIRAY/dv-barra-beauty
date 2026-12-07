@@ -6,18 +6,6 @@ return [
     |--------------------------------------------------------------------------
     | Third Party Services
     |--------------------------------------------------------------------------
-<<<<<<< HEAD
-    */
-
-    'postmark' => [
-        'mail' => [
-            'token' => env('POSTMARK_TOKEN', env('POSTMARK_SECRET')),
-        ],
-    ],
-
-    'resend' => [
-        'key' => env('RESEND_KEY'),
-=======
     |
     | This file is for storing the credentials for third party services such
     | as Resend, Postmark, AWS, and more. This file provides the de facto
@@ -32,7 +20,6 @@ return [
 
     'resend' => [
         'key' => env('RESEND_API_KEY'),
->>>>>>> 8cd93427a668ba8bacc5ae448910737a6754a4fd
     ],
 
     'ses' => [
@@ -49,23 +36,17 @@ return [
     ],
 
     'midtrans' => [
-<<<<<<< HEAD
-        'server_key'    => env('MIDTRANS_SERVER_KEY'),
+        'merchant_id'   => env('MIDTRANS_MERCHANT_ID'),
         'client_key'    => env('MIDTRANS_CLIENT_KEY'),
+        'server_key'    => env('MIDTRANS_SERVER_KEY'),
         'is_production' => env('MIDTRANS_IS_PRODUCTION', false),
         'is_sanitized'  => env('MIDTRANS_IS_SANITIZED', true),
         'is_3ds'        => env('MIDTRANS_IS_3DS', true),
     ],
 
-];
-=======
-        'merchant_id' => env('MIDTRANS_MERCHANT_ID'),
-        'client_key' => env('MIDTRANS_CLIENT_KEY'),
-        'server_key' => env('MIDTRANS_SERVER_KEY'),
-        'is_production' => env('MIDTRANS_IS_PRODUCTION', false),
-        'is_sanitized' => env('MIDTRANS_IS_SANITIZED', true),
-        'is_3ds' => env('MIDTRANS_IS_3DS', true),
+    'shipping' => [
+        'url' => env('SHIPPING_TRACKING_URL'),
+        'key' => env('SHIPPING_TRACKING_KEY'),
     ],
 
 ];
->>>>>>> 8cd93427a668ba8bacc5ae448910737a6754a4fd

@@ -14,10 +14,7 @@ use App\Http\Controllers\OwnerController;
 use App\Http\Controllers\AdminManagerController;
 use App\Http\Controllers\PengaturanController;
 use App\Http\Controllers\DashboardController;
-<<<<<<< HEAD
 use App\Http\Controllers\TrackingController;
-=======
->>>>>>> 8cd93427a668ba8bacc5ae448910737a6754a4fd
 
 
 /*
@@ -54,15 +51,11 @@ Route::get('/checkout/sukses/{id}', [PesananController::class, 'sukses'])
 Route::get('/checkout/bayar-selesai/{id}', [PesananController::class, 'bayarSelesai'])
     ->name('checkout.bayar_selesai');
 
-<<<<<<< HEAD
 Route::get('/lacak-pesanan', [TrackingController::class, 'index'])
     ->name('lacak.pesanan');
 
 Route::post('/lacak-pesanan/sync/{id}', [TrackingController::class, 'sync'])
     ->name('lacak.sync');
-=======
-Route::get('/lacak-pesanan', [PesananController::class, 'lacak'])
-    ->name('lacak.pesanan');
 
 
 /*
@@ -247,4 +240,3 @@ Route::middleware(['auth'])->group(function () {
     });
 
 });
->>>>>>> 8cd93427a668ba8bacc5ae448910737a6754a4fd
