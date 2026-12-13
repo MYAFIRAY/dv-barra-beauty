@@ -83,11 +83,11 @@
                 </button>
             </form>
 
-            <!-- Menu Kanan -->
+      <!-- Menu Kanan -->
             <div class="flex items-center gap-4 md:gap-5 flex-shrink-0">
                 <a href="{{ route('lacak.pesanan') }}" class="inline-flex items-center gap-1.5 text-xs md:text-sm font-bold text-dv-main bg-dv-bg/60 hover:bg-dv-main hover:text-white px-3.5 md:px-4 py-2 rounded-full transition-all">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
-                    <span>Lacak Pesanan</span>
+                    <span>@auth Riwayat & Lacak Pesanan @else Lacak Pesanan @endauth</span>
                 </a>
 
                 @auth
@@ -102,13 +102,15 @@
                                 {{ substr(Auth::user()->name, 0, 1) }}
                             </div>
                             <!-- Dropdown Menu -->
-                            <div class="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-xl border border-slate-100 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 transform translate-y-2 group-hover:translate-y-0">
+                            <div class="absolute right-0 mt-2 w-52 bg-white rounded-xl shadow-xl border border-slate-100 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 transform translate-y-2 group-hover:translate-y-0">
                                 <div class="py-2">
-                                    <a href="{{ route('lacak.pesanan') }}" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 hover:text-dv-main font-medium">Lacak Pesanan</a>
+                                    <a href="{{ route('lacak.pesanan') }}" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 hover:text-dv-main font-medium">Riwayat & Lacak Pesanan</a>
                                     @if(Auth::user()->role === 'admin')
-                                        <a href="{{ url('/pesanan') }}" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 hover:text-dv-main font-medium">Panel Admin</a>
+                                        <a href="{{ url('/pesanan') }}" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 hover:text-dv-main font-medium">Panel Admin Kasir</a>
+                                    @elseif(Auth::user()->role === 'owner')
+                                        <a href="{{ route('owner.dashboard') }}" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 hover:text-dv-main font-medium">Panel Owner</a>
                                     @endif
-                                    <form action="{{ route('logout') }}" method="POST" class="block w-full text-left">
+                                    <form action="{{ route('logout') }}" method="POST" onsubmit="return confirm('Yakin ingin keluar dari sistem?')" class="block w-full text-left">
                                         @csrf
                                         <button type="submit" class="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 font-medium transition-colors">Logout</button>
                                     </form>
