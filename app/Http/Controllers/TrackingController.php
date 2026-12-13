@@ -27,7 +27,7 @@ class TrackingController extends Controller
             }
         }
 
-        return view('lacak-pesanan', compact('pesanan', 'kodeCari'));
+        return view('customer.lacak', compact('pesanan', 'kodeCari'));
     }
 
     public function sync($id)
