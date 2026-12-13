@@ -7,27 +7,47 @@ use App\Models\RiwayatPengiriman;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Auth;
 
 class TrackingController extends Controller
 {
-    public function index(Request $request)
+        public function index(Request $request)
     {
-        $kodeCari = trim((string) $request->query('kode', ''));
+        $kodeCari = trim((string) $request->query('no_pesanan', $request->query('kode', '')));
         $pesanan = null;
+        $riwayatPesanan = collect();
+        $relasi = ['rincian.produk', 'riwayatPengiriman'];
+
+        if (Auth::check()) {
+            $query = Pesanan::with($relasi)
+                ->where('nama_pelanggan', Auth::user()->name)
+                ->latest();
+
+            if ($request->filled('dari_tanggal')) {
+                $query->whereDate('created_at', '>=', $request->dari_tanggal);
+            }
+            if ($request->filled('sampai_tanggal')) {
+                $query->whereDate('created_at', '<=', $request->sampai_tanggal);
+            }
+
+            $riwayatPesanan = $query->get();
+        }
 
         if ($kodeCari !== '') {
-            $pesanan = Pesanan::with('riwayatPengiriman')
+            $pesanan = Pesanan::with($relasi)
                 ->where('no_pesanan', $kodeCari)
                 ->orWhere('no_resi', $kodeCari)
                 ->first();
-
-            if ($pesanan && !empty($pesanan->no_resi)) {
-                $this->sinkronkanStatusResi($pesanan);
-                $pesanan->load('riwayatPengiriman');
-            }
+        } else {
+            $pesanan = $riwayatPesanan->first();
         }
 
-        return view('customer.lacak', compact('pesanan', 'kodeCari'));
+        if ($pesanan && !empty($pesanan->no_resi)) {
+            $this->sinkronkanStatusResi($pesanan);
+            $pesanan->load('riwayatPengiriman');
+        }
+
+        return view('customer.lacak', compact('pesanan', 'riwayatPesanan', 'kodeCari'));
     }
 
     public function sync($id)
