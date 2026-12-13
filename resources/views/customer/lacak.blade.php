@@ -102,58 +102,218 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lacak Pesanan - DV BARRA Beauty</title>
+    <title>Riwayat & Lacak Pesanan - DV BARRA Beauty</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style> body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; } </style>
 </head>
 <body class="text-slate-800 p-4 md:p-8 flex flex-col items-center min-h-screen">
-    
-    <div class="w-full max-w-2xl text-center mb-8 mt-10">
-        <h1 class="text-3xl font-extrabold text-[#2b5a8e] mb-2">Lacak Pesanan Kamu</h1>
-        <p class="text-slate-500 font-medium text-sm">Masukkan nomor pesanan (Contoh: ORD-261020-XXXX) untuk mengecek status pengiriman.</p>
+
+    <!-- Top Navigation -->
+    <div class="w-full max-w-4xl flex items-center justify-between mb-6">
+        <a href="{{ route('katalog') }}" class="inline-flex items-center gap-2 text-sm font-bold text-slate-600 hover:text-[#2b5a8e] transition-colors bg-white px-4 py-2.5 rounded-xl border border-slate-200 shadow-sm">
+            ← Kembali ke Katalog
+        </a>
+        @auth
+            <span class="text-xs font-bold text-slate-500 bg-white px-4 py-2 rounded-xl border border-slate-200">
+                Akun: <span class="text-[#2b5a8e]">{{ Auth::user()->name }}</span>
+            </span>
+        @endauth
     </div>
 
-    <!-- Form Pencarian -->
-    <div class="w-full max-w-2xl bg-white p-6 rounded-3xl shadow-sm border border-slate-200 mb-8">
-        <form action="{{ route('lacak.pesanan') }}" method="GET" class="flex flex-col md:flex-row gap-4">
-            <input type="text" name="no_pesanan" value="{{ request('no_pesanan') }}" placeholder="Masukkan Nomor Pesanan..." required class="flex-1 px-6 py-4 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[#2b5a8e] font-bold text-slate-700 placeholder-slate-400">
-            <button type="submit" class="px-8 py-4 bg-[#2b5a8e] text-white font-extrabold rounded-xl hover:bg-[#1a3e6c] transition-colors shadow-lg">Cari Paket</button>
+    <div class="w-full max-w-4xl text-center mb-6">
+        <h1 class="text-2xl md:text-3xl font-extrabold text-[#2b5a8e] mb-2">Riwayat Transaksi & Pelacakan Paket</h1>
+        <p class="text-slate-500 font-medium text-sm">Pantau posisi pengiriman barang secara real-time atau cari menggunakan nomor pesanan.</p>
+    </div>
+
+    <!-- Form Pencarian Manual Nomor Pesanan -->
+    <div class="w-full max-w-4xl bg-white p-5 rounded-3xl shadow-sm border border-slate-200 mb-8">
+        <form action="{{ route('lacak.pesanan') }}" method="GET" class="flex flex-col md:flex-row gap-3">
+            <input type="text" name="no_pesanan" value="{{ request('no_pesanan') }}" placeholder="Cari Nomor Pesanan (Contoh: ORD-261213-XXXX)..." class="flex-1 px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[#2b5a8e] font-bold text-sm text-slate-700 placeholder-slate-400">
+            <button type="submit" class="px-7 py-3.5 bg-[#2b5a8e] text-white font-extrabold text-sm rounded-xl hover:bg-[#1a3e6c] transition-colors shadow-md">
+                Lacak Paket
+            </button>
         </form>
     </div>
 
-    <!-- Hasil Pencarian -->
-    @if(request()->has('no_pesanan'))
-        @if($pesanan)
-            <div class="w-full max-w-2xl bg-white p-8 rounded-3xl shadow-sm border border-slate-200">
-                <div class="flex justify-between items-start border-b border-slate-100 pb-6 mb-6">
-                    <div>
-                        <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Status Saat Ini</p>
-                        <h2 class="text-2xl font-extrabold text-[#2b5a8e]">{{ $pesanan->status_pesanan }}</h2>
-                        <p class="text-sm font-medium text-slate-500 mt-1">Pembayaran: <span class="font-bold {{ $pesanan->status_pembayaran == 'Sudah Dibayar' ? 'text-green-600' : 'text-amber-500' }}">{{ $pesanan->status_pembayaran }}</span></p>
+    <!-- Detail Posisi Barang (Timeline Visual) -->
+    @if($pesanan)
+        @php
+            $status = strtolower($pesanan->status_pesanan);
+            $lunas = $pesanan->status_pembayaran == 'Sudah Dibayar';
+            $step = 1;
+            if ($lunas) $step = 2;
+            if (in_array($status, ['diproses', 'dikemas'])) $step = 3;
+            if ($status == 'dikirim') $step = 4;
+            if ($status == 'selesai') $step = 5;
+        @endphp
+
+        <div class="w-full max-w-4xl bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-slate-200 mb-8">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-slate-100 pb-6 mb-6 gap-4">
+                <div>
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="px-3 py-1 bg-blue-50 text-[#2b5a8e] text-xs font-extrabold rounded-full">{{ $pesanan->no_pesanan }}</span>
+                        <span class="text-xs text-slate-400 font-semibold">{{ $pesanan->created_at->format('d M Y, H:i') }} WIB</span>
                     </div>
-                    <div class="text-right">
-                        <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Nomor Resi ({{ $pesanan->kurir }})</p>
-                        <p class="text-lg font-bold text-slate-800">{{ $pesanan->no_resi ?? 'Belum ada resi' }}</p>
-                    </div>
+                    <h2 class="text-xl font-extrabold text-slate-800 mt-1">
+                        Posisi Barang:
+                        <span class="text-[#2b5a8e]">
+                            @if($status == 'dibatalkan') Pesanan Dibatalkan
+                            @elseif(!$lunas) Menunggu Pembayaran
+                            @elseif($status == 'baru') Pembayaran Diterima (Menunggu Diproses Kasir)
+                            @elseif($status == 'diproses') Sedang Dikemas di Toko DV BARRA
+                            @elseif($status == 'dikirim') Dalam Perjalanan Kurir ({{ $pesanan->kurir }})
+                            @elseif($status == 'selesai') Paket Telah Diterima Pelanggan
+                            @else {{ $pesanan->status_pesanan }}
+                            @endif
+                        </span>
+                    </h2>
+                    <p class="text-xs font-semibold text-slate-500 mt-1">
+                        Status Pembayaran:
+                        <span class="font-extrabold {{ $lunas ? 'text-green-600' : 'text-amber-500' }}">{{ $pesanan->status_pembayaran }}</span>
+                    </p>
                 </div>
 
-                <div class="space-y-4">
-                    <p class="font-bold text-slate-800">Rincian Belanja:</p>
-                    @foreach($pesanan->rincian as $item)
-                        <div class="flex justify-between text-sm">
-                            <span class="text-slate-600">{{ $item->jumlah }}x {{ $item->produk->nama_produk ?? 'Produk' }}</span>
-                            <span class="font-bold text-slate-800">Rp {{ number_format($item->subtotal, 0, ',', '.') }}</span>
-                        </div>
-                    @endforeach
+                <div class="md:text-right bg-slate-50 px-4 py-3 rounded-2xl border border-slate-200 w-full md:w-auto">
+                    <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Ekspedisi & Nomor Resi</p>
+                    <p class="text-sm font-extrabold text-slate-800 mt-0.5">{{ $pesanan->kurir }} — {{ $pesanan->no_resi ?? 'Menunggu input resi' }}</p>
+                    <p class="text-xs text-slate-500 mt-0.5 truncate max-w-xs">{{ $pesanan->alamat }}</p>
                 </div>
             </div>
-        @else
-            <div class="w-full max-w-2xl bg-red-50 p-6 rounded-2xl border border-red-100 text-center">
-                <p class="text-red-600 font-bold">Pesanan dengan nomor "{{ request('no_pesanan') }}" tidak ditemukan.</p>
+
+            <!-- Visual Stepper Posisi Barang -->
+            @if($status != 'dibatalkan')
+                <div class="grid grid-cols-5 gap-2 mb-8 text-center">
+                    <div class="flex flex-col items-center">
+                        <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-extrabold {{ $step >= 1 ? 'bg-[#2b5a8e] text-white' : 'bg-slate-200 text-slate-500' }}">1</div>
+                        <p class="text-[11px] font-bold mt-2 {{ $step >= 1 ? 'text-[#2b5a8e]' : 'text-slate-400' }}">Pesanan Dibuat</p>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-extrabold {{ $step >= 2 ? 'bg-[#2b5a8e] text-white' : 'bg-slate-200 text-slate-500' }}">2</div>
+                        <p class="text-[11px] font-bold mt-2 {{ $step >= 2 ? 'text-[#2b5a8e]' : 'text-slate-400' }}">Sudah Dibayar</p>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-extrabold {{ $step >= 3 ? 'bg-[#2b5a8e] text-white' : 'bg-slate-200 text-slate-500' }}">3</div>
+                        <p class="text-[11px] font-bold mt-2 {{ $step >= 3 ? 'text-[#2b5a8e]' : 'text-slate-400' }}">Dikemas Toko</p>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-extrabold {{ $step >= 4 ? 'bg-[#2b5a8e] text-white' : 'bg-slate-200 text-slate-500' }}">4</div>
+                        <p class="text-[11px] font-bold mt-2 {{ $step >= 4 ? 'text-[#2b5a8e]' : 'text-slate-400' }}">Dikirim Kurir</p>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-extrabold {{ $step >= 5 ? 'bg-green-600 text-white' : 'bg-slate-200 text-slate-500' }}">5</div>
+                        <p class="text-[11px] font-bold mt-2 {{ $step >= 5 ? 'text-green-600' : 'text-slate-400' }}">Selesai</p>
+                    </div>
+                </div>
+            @endif
+
+            <!-- Rincian Produk yang Dibeli -->
+            <div class="bg-slate-50 p-5 rounded-2xl border border-slate-100 space-y-3">
+                <p class="text-xs font-extrabold text-slate-500 uppercase tracking-wider">Rincian Produk Dipesan</p>
+                @foreach($pesanan->rincian as $item)
+                    <div class="flex justify-between text-sm">
+                        <span class="text-slate-700 font-medium">{{ $item->jumlah }}x {{ $item->produk->nama_produk ?? 'Produk' }}</span>
+                        <span class="font-bold text-slate-800">Rp {{ number_format($item->subtotal, 0, ',', '.') }}</span>
+                    </div>
+                @endforeach
+                <div class="border-t border-slate-200 pt-3 flex justify-between text-xs text-slate-500">
+                    <span>Ongkos Kirim ({{ $pesanan->kurir }})</span>
+                    <span class="font-bold">Rp {{ number_format($pesanan->ongkir, 0, ',', '.') }}</span>
+                </div>
+                <div class="flex justify-between text-base font-extrabold text-[#2b5a8e]">
+                    <span>Total Tagihan</span>
+                    <span>Rp {{ number_format($pesanan->total_tagihan, 0, ',', '.') }}</span>
+                </div>
             </div>
-        @endif
+
+            @if(!$lunas && $status != 'dibatalkan')
+                <div class="mt-6 flex justify-end">
+                    <a href="{{ route('checkout.sukses', $pesanan->id) }}" class="px-6 py-3 bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-sm rounded-xl shadow-md transition-colors">
+                        Lanjutkan Pembayaran Midtrans →
+                    </a>
+                </div>
+            @endif
+        </div>
+    @elseif(request()->filled('no_pesanan'))
+        <div class="w-full max-w-4xl bg-red-50 p-6 rounded-2xl border border-red-100 text-center mb-8">
+            <p class="text-red-600 font-bold text-sm">Pesanan dengan nomor "{{ request('no_pesanan') }}" tidak ditemukan.</p>
+        </div>
     @endif
+
+    <!-- Daftar Riwayat Transaksi Customer (Otomatis Muncul Saat Login + Filter Periode sesuai KF-03) -->
+    @auth
+        <div class="w-full max-w-4xl bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-slate-200">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+                <div>
+                    <h3 class="text-lg font-extrabold text-slate-800">Riwayat Transaksi Belanja Anda</h3>
+                    <p class="text-xs text-slate-500">Menampilkan seluruh pesanan atas nama <strong>{{ Auth::user()->name }}</strong></p>
+                </div>
+
+                <!-- Filter Periode Tanggal (KF-03) -->
+                <form action="{{ route('lacak.pesanan') }}" method="GET" class="flex flex-wrap items-center gap-2">
+                    <input type="date" name="dari_tanggal" value="{{ request('dari_tanggal') }}" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-600">
+                    <span class="text-xs font-bold text-slate-400">s/d</span>
+                    <input type="date" name="sampai_tanggal" value="{{ request('sampai_tanggal') }}" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-600">
+                    <button type="submit" class="px-4 py-2 bg-[#2b5a8e] text-white text-xs font-extrabold rounded-xl hover:bg-[#1a3e6c]">Filter</button>
+                    @if(request()->filled('dari_tanggal') || request()->filled('sampai_tanggal'))
+                        <a href="{{ route('lacak.pesanan') }}" class="px-3 py-2 bg-slate-100 text-slate-600 text-xs font-bold rounded-xl">Reset</a>
+                    @endif
+                </form>
+            </div>
+
+            @if($riwayatPesanan->isEmpty())
+                <div class="text-center py-10 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+                    <p class="text-sm font-bold text-slate-500 mb-3">Belum ada riwayat transaksi pada periode ini.</p>
+                    <a href="{{ route('katalog') }}" class="inline-block px-5 py-2.5 bg-[#2b5a8e] text-white text-xs font-extrabold rounded-xl">Mulai Belanja Sekarang</a>
+                </div>
+            @else
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-100 text-[11px] font-extrabold text-slate-400 uppercase">
+                                <th class="py-3 px-3">No. Pesanan & Tanggal</th>
+                                <th class="py-3 px-3">Total</th>
+                                <th class="py-3 px-3">Pembayaran</th>
+                                <th class="py-3 px-3">Posisi Barang</th>
+                                <th class="py-3 px-3 text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-sm">
+                            @foreach($riwayatPesanan as $item)
+                                <tr class="hover:bg-slate-50 transition-colors">
+                                    <td class="py-4 px-3">
+                                        <p class="font-extrabold text-[#2b5a8e]">{{ $item->no_pesanan }}</p>
+                                        <p class="text-xs text-slate-400">{{ $item->created_at->format('d M Y, H:i') }}</p>
+                                    </td>
+                                    <td class="py-4 px-3 font-extrabold text-slate-800">
+                                        Rp {{ number_format($item->total_tagihan, 0, ',', '.') }}
+                                    </td>
+                                    <td class="py-4 px-3">
+                                        <span class="px-2.5 py-1 rounded-full text-xs font-extrabold {{ $item->status_pembayaran == 'Sudah Dibayar' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700' }}">
+                                            {{ $item->status_pembayaran }}
+                                        </span>
+                                    </td>
+                                    <td class="py-4 px-3">
+                                        <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-blue-50 text-[#2b5a8e]">
+                                            {{ $item->status_pesanan }}
+                                        </span>
+                                        @if($item->no_resi)
+                                            <p class="text-[11px] text-slate-500 mt-1 font-semibold">Resi: {{ $item->no_resi }}</p>
+                                        @endif
+                                    </td>
+                                    <td class="py-4 px-3 text-right">
+                                        <a href="{{ route('lacak.pesanan', ['no_pesanan' => $item->no_pesanan]) }}" class="inline-block px-3.5 py-2 bg-slate-800 hover:bg-[#2b5a8e] text-white text-xs font-bold rounded-xl transition-colors">
+                                            Cek Detail & Posisi
+                                        </a>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+        </div>
+    @endauth
 
 </body>
 </html>

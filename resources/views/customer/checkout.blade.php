@@ -32,12 +32,12 @@
 
         <form action="{{ route('checkout.proses') }}" method="POST" class="flex flex-col lg:flex-row gap-8">
             @csrf
-            
-            <!-- INPUT TERSEMBUNYI UNTUK CONTROLLER KAMU -->
-            <input type="hidden" name="total_harga" value="{{ $total_belanja }}">
-            <input type="hidden" name="ongkir" value="0">
-            <input type="hidden" name="total_tagihan" value="{{ $total_belanja }}">
-            
+
+            <!-- INPUT TERSEMBUNYI DINAMIS -->
+            <input type="hidden" name="total_harga" id="input-subtotal" value="{{ $total_belanja }}">
+            <input type="hidden" name="ongkir" id="input-ongkir" value="12000">
+            <input type="hidden" name="total_tagihan" id="input-total" value="{{ $total_belanja + 12000 }}">
+
             <!-- Sisi Kiri: Form Data Pengiriman -->
             <div class="w-full lg:w-2/3 space-y-6">
                 <div class="bg-white p-6 md:p-8 rounded-3xl border border-slate-100 shadow-sm">
@@ -45,7 +45,7 @@
                         <span class="w-8 h-8 rounded-full bg-dv-bg text-dv-main flex items-center justify-center text-sm">1</span>
                         Alamat Pengiriman
                     </h2>
-                    
+
                     <div class="space-y-4">
                         <div>
                             <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Nama Penerima</label>
@@ -65,35 +65,39 @@
                 <div class="bg-white p-6 md:p-8 rounded-3xl border border-slate-100 shadow-sm">
                     <h2 class="text-lg font-bold text-slate-800 mb-6 flex items-center gap-2">
                         <span class="w-8 h-8 rounded-full bg-dv-bg text-dv-main flex items-center justify-center text-sm">2</span>
-                        Pilih Kurir
+                        Pilih Jasa Pengiriman
                     </h2>
                     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
                         <label class="relative cursor-pointer">
-                            <input type="radio" name="kurir" value="JNE" class="peer sr-only" checked>
+                            <input type="radio" name="kurir" value="JNE" data-ongkir="12000" class="peer sr-only kurir-radio" checked>
                             <div class="p-4 bg-white border-2 border-slate-100 rounded-xl peer-checked:border-dv-main peer-checked:bg-dv-bg/30 hover:border-dv-main/50 transition-all text-center">
                                 <span class="font-extrabold text-slate-700 block">JNE</span>
-                                <span class="text-xs font-medium text-slate-500">Reguler</span>
+                                <span class="text-xs font-medium text-slate-500 block">Reguler</span>
+                                <span class="text-xs font-extrabold text-dv-main mt-1 block">Rp 12.000</span>
                             </div>
                         </label>
                         <label class="relative cursor-pointer">
-                            <input type="radio" name="kurir" value="J&T" class="peer sr-only">
+                            <input type="radio" name="kurir" value="J&T" data-ongkir="14000" class="peer sr-only kurir-radio">
                             <div class="p-4 bg-white border-2 border-slate-100 rounded-xl peer-checked:border-dv-main peer-checked:bg-dv-bg/30 hover:border-dv-main/50 transition-all text-center">
                                 <span class="font-extrabold text-slate-700 block">J&T</span>
-                                <span class="text-xs font-medium text-slate-500">Express</span>
+                                <span class="text-xs font-medium text-slate-500 block">Express</span>
+                                <span class="text-xs font-extrabold text-dv-main mt-1 block">Rp 14.000</span>
                             </div>
                         </label>
                         <label class="relative cursor-pointer">
-                            <input type="radio" name="kurir" value="SiCepat" class="peer sr-only">
+                            <input type="radio" name="kurir" value="SiCepat" data-ongkir="11000" class="peer sr-only kurir-radio">
                             <div class="p-4 bg-white border-2 border-slate-100 rounded-xl peer-checked:border-dv-main peer-checked:bg-dv-bg/30 hover:border-dv-main/50 transition-all text-center">
                                 <span class="font-extrabold text-slate-700 block">SiCepat</span>
-                                <span class="text-xs font-medium text-slate-500">Reguler</span>
+                                <span class="text-xs font-medium text-slate-500 block">Reguler</span>
+                                <span class="text-xs font-extrabold text-dv-main mt-1 block">Rp 11.000</span>
                             </div>
                         </label>
                         <label class="relative cursor-pointer">
-                            <input type="radio" name="kurir" value="GoSend" class="peer sr-only">
+                            <input type="radio" name="kurir" value="Kurir Lokal Padang" data-ongkir="0" class="peer sr-only kurir-radio">
                             <div class="p-4 bg-white border-2 border-slate-100 rounded-xl peer-checked:border-dv-main peer-checked:bg-dv-bg/30 hover:border-dv-main/50 transition-all text-center">
-                                <span class="font-extrabold text-slate-700 block">GoSend</span>
-                                <span class="text-xs font-medium text-slate-500">Instant</span>
+                                <span class="font-extrabold text-slate-700 block">Lokal Padang</span>
+                                <span class="text-xs font-medium text-slate-500 block">Koto Tangah</span>
+                                <span class="text-xs font-extrabold text-green-600 mt-1 block">Gratis</span>
                             </div>
                         </label>
                     </div>
@@ -104,7 +108,7 @@
             <div class="w-full lg:w-1/3">
                 <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-[0_8px_30px_rgb(43,90,142,0.08)] sticky top-24">
                     <h3 class="text-lg font-extrabold text-slate-800 mb-4">Pesanan Kamu</h3>
-                    
+
                     <div class="space-y-3 mb-6 max-h-48 overflow-y-auto pr-2">
                         @foreach($keranjang as $item)
                             <div class="flex justify-between text-sm">
@@ -115,21 +119,21 @@
                     </div>
 
                     <hr class="border-slate-100 my-4">
-                    
+
                     <div class="flex justify-between items-center mb-2 text-sm font-medium text-slate-500">
                         <span>Subtotal Produk</span>
                         <span>Rp {{ number_format($total_belanja, 0, ',', '.') }}</span>
                     </div>
                     <div class="flex justify-between items-center mb-6 text-sm font-medium text-slate-500">
                         <span>Biaya Pengiriman</span>
-                        <span class="text-green-600 font-bold">Gratis</span>
+                        <span id="label-ongkir" class="font-bold text-slate-800">Rp 12.000</span>
                     </div>
-                    
+
                     <div class="flex justify-between items-center mb-6">
                         <span class="text-base font-bold text-slate-800">Total Pembayaran</span>
-                        <span class="text-xl font-extrabold text-dv-main">Rp {{ number_format($total_belanja, 0, ',', '.') }}</span>
+                        <span id="label-total" class="text-xl font-extrabold text-dv-main">Rp {{ number_format($total_belanja + 12000, 0, ',', '.') }}</span>
                     </div>
-                    
+
                     <button type="submit" class="w-full py-4 text-center bg-dv-main text-white font-extrabold text-sm rounded-xl shadow-lg shadow-dv-main/30 hover:bg-dv-dark transition-transform hover:scale-[1.02]">
                         Lanjut ke Pembayaran
                     </button>
@@ -141,5 +145,37 @@
             </div>
         </form>
     </main>
+
+    <script>
+        const subtotal = {{ $total_belanja }};
+        const radios = document.querySelectorAll('.kurir-radio');
+        const inputOngkir = document.getElementById('input-ongkir');
+        const inputTotal = document.getElementById('input-total');
+        const labelOngkir = document.getElementById('label-ongkir');
+        const labelTotal = document.getElementById('label-total');
+
+        function formatRupiah(angka) {
+            return 'Rp ' + angka.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        }
+
+        radios.forEach(radio => {
+            radio.addEventListener('change', function() {
+                const ongkir = parseInt(this.dataset.ongkir);
+                const total = subtotal + ongkir;
+
+                inputOngkir.value = ongkir;
+                inputTotal.value = total;
+
+                if (ongkir === 0) {
+                    labelOngkir.textContent = 'Gratis';
+                    labelOngkir.className = 'text-green-600 font-bold';
+                } else {
+                    labelOngkir.textContent = formatRupiah(ongkir);
+                    labelOngkir.className = 'font-bold text-slate-800';
+                }
+                labelTotal.textContent = formatRupiah(total);
+            });
+        });
+    </script>
 </body>
 </html>
