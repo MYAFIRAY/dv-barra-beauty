@@ -17,7 +17,6 @@
         </div>
     @endif
 
-<<<<<<< HEAD
     @if($errors->any())
         <div class="p-4 bg-red-50 border border-red-200 text-red-700 rounded-xl text-sm font-medium">
             <ul class="list-disc list-inside space-y-1">
@@ -28,8 +27,6 @@
         </div>
     @endif
 
-=======
->>>>>>> 8cd93427a668ba8bacc5ae448910737a6754a4fd
     <div class="bg-white rounded-2xl shadow-[0_2px_12px_rgba(0,0,0,0.04)] border border-slate-100 overflow-hidden flex flex-col">
         <div class="p-6 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-6 bg-slate-50/50">
             <div class="flex items-center gap-2">
@@ -94,7 +91,6 @@
                                 <input type="text" name="no_resi" value="{{ $p->no_resi }}" placeholder="Ketik nomor resi..." class="px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-blue-500 font-bold text-slate-700 w-48" required>
                                 <button type="submit" class="px-4 py-2 bg-slate-800 text-white font-bold rounded-lg hover:bg-blue-600 transition-colors text-xs">Simpan Resi</button>
                             </form>
-<<<<<<< HEAD
 
                             {{-- Ringkasan Posisi Terakhir --}}
                             <div class="p-3 bg-slate-50 rounded-xl border border-slate-200/80 text-xs">
@@ -141,8 +137,6 @@
                                     </button>
                                 </div>
                             </form>
-=======
->>>>>>> 8cd93427a668ba8bacc5ae448910737a6754a4fd
                         </td>
                     </tr>
                     @empty
