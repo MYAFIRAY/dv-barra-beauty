@@ -58,11 +58,68 @@
         <!-- Kolom Kiri (Porsi Lebih Besar: 2/3) -->
         <div class="lg:col-span-2 space-y-6">
             
-            <!-- Area Grafik Placeholder -->
-            <div class="bg-white rounded-2xl p-6 shadow-[0_2px_12px_rgba(0,0,0,0.04)] border border-slate-100 flex flex-col items-center justify-center h-[300px]">
-                <p class="text-slate-400 font-bold text-xl mb-2">Area Grafik Penjualan</p>
-                <p class="text-slate-400 text-sm">(Nanti kita pasang script Chart.js di sini)</p>
-            </div>
+           <!-- Area Grafik Penjualan 7 Hari Terakhir -->
+@php
+    $labelsGrafik = [];
+    $dataPesananGrafik = [];
+    for ($i = 6; $i >= 0; $i--) {
+        $tanggal = \Carbon\Carbon::today()->subDays($i);
+        $labelsGrafik[] = $tanggal->translatedFormat('d M');
+        $dataPesananGrafik[] = \App\Models\Pesanan::whereDate('created_at', $tanggal->toDateString())->count();
+    }
+@endphp
+
+<div class="bg-white rounded-2xl p-6 shadow-[0_2px_12px_rgba(0,0,0,0.04)] border border-slate-100">
+    <div class="flex items-center justify-between mb-4">
+        <div>
+            <h3 class="font-bold text-lg text-slate-800">Grafik Pesanan 7 Hari Terakhir</h3>
+            <p class="text-xs text-slate-500 font-medium">Ringkasan jumlah transaksi harian</p>
+        </div>
+        <span class="px-3 py-1 bg-blue-50 text-blue-600 text-xs font-bold rounded-full">Live Data</span>
+    </div>
+    <div class="relative h-[240px] w-full">
+        <canvas id="grafikPenjualanAdmin"></canvas>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const ctx = document.getElementById('grafikPenjualanAdmin');
+        if (ctx) {
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: @json($labelsGrafik),
+                    datasets: [{
+                        label: 'Jumlah Pesanan',
+                        data: @json($dataPesananGrafik),
+                        borderColor: '#2563eb',
+                        backgroundColor: 'rgba(37, 99, 235, 0.12)',
+                        borderWidth: 3,
+                        tension: 0.4,
+                        fill: true,
+                        pointBackgroundColor: '#2563eb',
+                        pointRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 1 }
+                        }
+                    }
+                }
+            });
+        }
+    });
+</script>
 
             <!-- Tabel Pesanan Terbaru -->
             <div class="bg-white rounded-2xl shadow-[0_2px_12px_rgba(0,0,0,0.04)] border border-slate-100 overflow-hidden">

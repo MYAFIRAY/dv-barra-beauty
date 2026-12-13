@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Auth;
 
 class TrackingController extends Controller
 {
-        public function index(Request $request)
+    public function index(Request $request)
     {
         $kodeCari = trim((string) $request->query('no_pesanan', $request->query('kode', '')));
         $pesanan = null;
@@ -55,7 +55,7 @@ class TrackingController extends Controller
         $pesanan = Pesanan::with('riwayatPengiriman')->findOrFail($id);
 
         if (empty($pesanan->no_resi)) {
-            return back()->with('error', 'Nomor resi pada pesanan ini belum diisi.');
+            return back()->with('error', 'Nomor resi pada pesanan ini belum diisi oleh Admin.');
         }
 
         $hasil = $this->sinkronkanStatusResi($pesanan);
@@ -70,7 +70,7 @@ class TrackingController extends Controller
         $kurir = Str::lower((string) $pesanan->kurir);
         $resi = trim((string) $pesanan->no_resi);
 
-        // 1. Jika API URL & API Key tersedia, tarik manifest dari API
+        // 1. Jika API Ekspedisi dikonfigurasi, tarik manifest dari API
         if (!empty($url) && !empty($key)) {
             try {
                 $response = Http::timeout(10)
@@ -89,17 +89,10 @@ class TrackingController extends Controller
 
                     if (is_array($history) && count($history) > 0) {
                         $ditambah = 0;
-
                         foreach ($history as $item) {
-                            $status = $item['status']
-                                ?? $item['manifest_description']
-                                ?? 'Update Pengiriman';
-                            $lokasi = $item['location']
-                                ?? $item['city_name']
-                                ?? null;
-                            $keterangan = $item['note']
-                                ?? $item['manifest_code']
-                                ?? $status;
+                            $status = $item['status'] ?? $item['manifest_description'] ?? 'Update Pengiriman';
+                            $lokasi = $item['location'] ?? $item['city_name'] ?? null;
+                            $keterangan = $item['note'] ?? $item['manifest_code'] ?? $status;
 
                             $sudahAda = RiwayatPengiriman::where('pesanan_id', $pesanan->id)
                                 ->where('status_pengiriman', $status)
@@ -116,7 +109,6 @@ class TrackingController extends Controller
                                 $ditambah++;
                             }
                         }
-
                         return $ditambah > 0
                             ? "Berhasil menarik {$ditambah} riwayat status resi terbaru."
                             : 'Status resi sudah paling baru.';
@@ -127,29 +119,22 @@ class TrackingController extends Controller
             }
         }
 
-        // 2. Fallback otomatis jika API key belum dikonfigurasi / sedang offline
-        $statusDefault = match ($pesanan->status_pesanan) {
-            'Dikirim' => 'Dalam Pengiriman Kurir',
-            'Selesai' => 'Paket Diterima',
-            default => 'Menunggu Pickup Kurir',
-        };
+        // 2. Jika memakai input manual Admin: hanya buat status awal jika riwayat masih kosong sama sekali
+        if ($pesanan->riwayatPengiriman()->count() === 0) {
+            $statusDefault = match ($pesanan->status_pesanan) {
+                'Dikirim' => 'Diserahkan ke Kurir',
+                'Selesai' => 'Paket Diterima',
+                default => 'Pesanan Sedang Disiapkan',
+            };
 
-        $keteranganDefault = "Sinkronisasi otomatis resi {$resi} (" . strtoupper($kurir ?: 'KURIR') . ").";
-
-        $sudahAdaDefault = RiwayatPengiriman::where('pesanan_id', $pesanan->id)
-            ->where('status_pengiriman', $statusDefault)
-            ->where('keterangan', $keteranganDefault)
-            ->exists();
-
-        if (!$sudahAdaDefault) {
             RiwayatPengiriman::create([
                 'pesanan_id' => $pesanan->id,
                 'status_pengiriman' => $statusDefault,
-                'lokasi' => null,
-                'keterangan' => $keteranganDefault,
+                'lokasi' => 'Toko DV Barra Beauty',
+                'keterangan' => "Nomor resi {$resi} (" . strtoupper($kurir ?: 'KURIR') . ") siap dilacak.",
             ]);
         }
 
-        return 'Status pengiriman diperbarui otomatis.';
+        return 'Riwayat pengiriman sudah sinkron dengan pembaruan Admin.';
     }
 }

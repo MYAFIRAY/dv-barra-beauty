@@ -197,6 +197,8 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/pengiriman/update/{id}', [AdminPengirimanController::class, 'update'])
         ->name('admin.pengiriman.update');
 
+    Route::post('/pengiriman/{id}/riwayat', [AdminPengirimanController::class, 'storeRiwayat'])->name('admin.pengiriman.riwayat.store');
+
 
     // ==========================================
     // PENGATURAN UTAMA ADMIN

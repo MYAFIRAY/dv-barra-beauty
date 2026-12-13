@@ -1,0 +1,43 @@
+﻿dacd746:app/Http/Controllers/PesananController.php-155-    public function bayarSelesai(Request $request, $id)
+dacd746:app/Http/Controllers/PesananController.php-156-    {
+dacd746:app/Http/Controllers/PesananController.php-157-        $pesanan = Pesanan::findOrFail($id);
+dacd746:app/Http/Controllers/PesananController.php-158-        $pesanan->status_pembayaran = 'Sudah Dibayar';
+dacd746:app/Http/Controllers/PesananController.php-159-        if ($request->filled('payment_type')) {
+dacd746:app/Http/Controllers/PesananController.php-160-            $pesanan->metode_pembayaran = 'Midtrans (' . strtoupper(str_replace('_', ' ', $request->payment_type)) . ')';
+dacd746:app/Http/Controllers/PesananController.php-161-        }
+dacd746:app/Http/Controllers/PesananController.php-162-        $pesanan->save();
+dacd746:app/Http/Controllers/PesananController.php-163-
+dacd746:app/Http/Controllers/PesananController.php-164-        return redirect()->route('checkout.sukses', $pesanan->id)->with('success', 'Pembayaran berhasil dikonfirmasi!');
+dacd746:app/Http/Controllers/PesananController.php-165-    }
+dacd746:app/Http/Controllers/PesananController.php-166-
+dacd746:app/Http/Controllers/PesananController.php-167-    public function lacak(Request $request)
+dacd746:app/Http/Controllers/PesananController.php-168-    {
+dacd746:app/Http/Controllers/PesananController.php-169-        $pesanan = null;
+dacd746:app/Http/Controllers/PesananController.php:170:        $riwayatPesanan = collect();
+dacd746:app/Http/Controllers/PesananController.php-171-
+dacd746:app/Http/Controllers/PesananController.php-172-        if (Auth::check()) {
+dacd746:app/Http/Controllers/PesananController.php-173-            $query = Pesanan::with('rincian.produk')
+dacd746:app/Http/Controllers/PesananController.php-174-                ->where('nama_pelanggan', Auth::user()->name)
+dacd746:app/Http/Controllers/PesananController.php-175-                ->orderBy('created_at', 'desc');
+dacd746:app/Http/Controllers/PesananController.php-176-
+dacd746:app/Http/Controllers/PesananController.php-177-            if ($request->filled('dari_tanggal')) {
+dacd746:app/Http/Controllers/PesananController.php-178-                $query->whereDate('created_at', '>=', $request->dari_tanggal);
+dacd746:app/Http/Controllers/PesananController.php-179-            }
+dacd746:app/Http/Controllers/PesananController.php-180-            if ($request->filled('sampai_tanggal')) {
+dacd746:app/Http/Controllers/PesananController.php-181-                $query->whereDate('created_at', '<=', $request->sampai_tanggal);
+dacd746:app/Http/Controllers/PesananController.php-182-            }
+dacd746:app/Http/Controllers/PesananController.php-183-
+dacd746:app/Http/Controllers/PesananController.php:184:            $riwayatPesanan = $query->get();
+dacd746:app/Http/Controllers/PesananController.php-185-        }
+dacd746:app/Http/Controllers/PesananController.php-186-
+dacd746:app/Http/Controllers/PesananController.php-187-        if ($request->filled('no_pesanan')) {
+dacd746:app/Http/Controllers/PesananController.php-188-            $pesanan = Pesanan::with('rincian.produk')
+dacd746:app/Http/Controllers/PesananController.php-189-                ->where('no_pesanan', $request->no_pesanan)
+dacd746:app/Http/Controllers/PesananController.php-190-                ->first();
+dacd746:app/Http/Controllers/PesananController.php:191:        } elseif ($riwayatPesanan->isNotEmpty()) {
+dacd746:app/Http/Controllers/PesananController.php:192:            $pesanan = $riwayatPesanan->first();
+dacd746:app/Http/Controllers/PesananController.php-193-        }
+dacd746:app/Http/Controllers/PesananController.php-194-
+dacd746:app/Http/Controllers/PesananController.php:195:        return view('customer.lacak', compact('pesanan', 'riwayatPesanan'));
+dacd746:app/Http/Controllers/PesananController.php-196-    }
+dacd746:app/Http/Controllers/PesananController.php-197-}
